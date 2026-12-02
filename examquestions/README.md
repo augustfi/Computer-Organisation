@@ -138,15 +138,15 @@ The 2016-2018 exams (items 1-7) use MIPS. RISC-V versions of those questions: [R
 
 - [Item 1(a), 2016-06-09](module4/alu/item1a_2016-06-09_Q4a.png)
 - [Item 1(b), 2016-06-09](module4/alu/item1b_2016-06-09_Q4b.png)
-- [Item 2(a), 2017-01-12](module4/alu/item2a_2017-01-12_Q4a.png)
+- [Item 2(a), 2017-01-12](module4/alu/item2a_2017-01-12_Q4a_riscv.png)
 
 ## module4/datapath  (11)
 
-- [Item 3(b), 2017-03-16](module4/datapath/item3b_2017-03-16_Q4b.png)
-- [Item 4(a), 2017-06-08](module4/datapath/item4a_2017-06-08_Q4a.png)
-- [Item 5(a), 2018-01-15](module4/datapath/item5a_2018-01-15_Q4a.png)
-- [Item 6(b), 2018-03-15](module4/datapath/item6b_2018-03-15_Q4b.png)
-- [Item 7(a), 2018-06-05](module4/datapath/item7a_2018-06-05_Q4a.png)
+- [Item 3(b), 2017-03-16](module4/datapath/item3b_2017-03-16_Q4b_riscv.png)
+- [Item 4(a), 2017-06-08](module4/datapath/item4a_2017-06-08_Q4a_riscv.png)
+- [Item 5(a), 2018-01-15](module4/datapath/item5a_2018-01-15_Q4a_riscv.png)
+- [Item 6(b), 2018-03-15](module4/datapath/item6b_2018-03-15_Q4b_riscv.png)
+- [Item 7(a), 2018-06-05](module4/datapath/item7a_2018-06-05_Q4a_riscv.png)
 - [Item 8(a), 2019-01-12](module4/datapath/item8a_2019-01-12_Q4a.png)
 - [Item 9(a), 2019-03-13](module4/datapath/item9a_2019-03-13_Q4a.png)
 - [Item 10(a), 2019-06-05](module4/datapath/item10a_2019-06-05_Q4a.png)

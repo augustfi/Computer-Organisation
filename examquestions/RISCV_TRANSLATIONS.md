@@ -156,7 +156,7 @@ lw  s0,8(t0)
 Executed on a 32-bit RISC-V processor with a five-stage pipeline. Which register is involved in the hazard, and what is
 the most efficient way to solve it? (2 points)
 
-### Item 2(a), 2017-01-12 — [image](module4/alu/item2a_2017-01-12_Q4a.png)
+### Item 2(a), 2017-01-12 — [image](module4/alu/item2a_2017-01-12_Q4a_riscv.png)
 Use the RISC-V single-cycle datapath from item 8(a) and the same ALU. The signals are:
 A = instruction bits 19:15 (into A1), B = bits 24:20 (into A2), C = bits 11:7 (into A3), D = `ALUSrc`,
 E = `ALUControl` (the ALU's F signal), F = `MemWrite`, G = `ImmExt` (the Extend output), H = `RD2` (into the data memory's WD).
@@ -189,7 +189,7 @@ next:
 **Depends on delay slots:** the MIPS question assumes branch delay slots. RISC-V has none, so `ori` is skipped when the
 branch is taken. The answer to ii becomes "0x4 or 0x100020ff (unknown)", as `module4_theory.md` explains.
 
-### Item 3(b), 2017-03-16 — [image](module4/datapath/item3b_2017-03-16_Q4b.png)
+### Item 3(b), 2017-03-16 — [image](module4/datapath/item3b_2017-03-16_Q4b_riscv.png)
 Use the RISC-V single-cycle datapath from item 8(a). The processor executes `lb t3,-7(s0)` at address 0x004000f0.
 `t3` = 0x20040144 and `s0` = 0x305502db. Signals:
 A = `A3` (instruction bits 11:7), B = `ALUResult` (into the `ResultSrc` mux, input 0), C = `Result` (mux output into WD3),
@@ -197,7 +197,7 @@ D = `ImmExt` going into the `PCTarget` adder.
 What are A, B, C, D, and the value of `t3` after the instruction? Answer in hex, or `unknown`. (5 points)
 *Change:* the MIPS figure had A at the RegDst mux output and D after `<<2`. RISC-V has neither, so those letters move to the nearest equivalent wire.
 
-### Item 4(a), 2017-06-08 — [image](module4/datapath/item4a_2017-06-08_Q4a.png)
+### Item 4(a), 2017-06-08 — [image](module4/datapath/item4a_2017-06-08_Q4a_riscv.png)
 Use the RISC-V single-cycle datapath from item 8(a). PC = 0x40001000 and `addi t0,s0,0x121` is executing. Signals:
 A = `A3` (bits 11:7), B = `A1` (bits 19:15), C = `PCSrc` (Branch AND Zero output), D = `Result` (into WD3),
 E = `PCTarget` (adder output). Answer `unknown` where a value can't be determined. (5 points)
@@ -211,7 +211,7 @@ lw   s1,20(t0)
 xor  s2,t0,t3
 ```
 
-### Item 5(a), 2018-01-15 — [image](module4/datapath/item5a_2018-01-15_Q4a.png)
+### Item 5(a), 2018-01-15 — [image](module4/datapath/item5a_2018-01-15_Q4a_riscv.png)
 Use the RISC-V single-cycle datapath from item 8(a). `lw t2,-3(s1)` is executing. Signals:
 A = `A3` (bits 11:7), B = `ImmExt` (into the `ALUSrc` mux, input 1), C = `A1` (bits 19:15), D = `ResultSrc`, E = `Result` (into WD3).
 Answer `unknown` where a value can't be determined. (5 points)
@@ -237,7 +237,7 @@ foo:
 How many control hazards and data hazards exist? Which registers are involved? (3 points)
 *Change:* the offsets 0x1fb0 and 0x2fb0 don't fit in a 12-bit RISC-V immediate, so they are changed to 0x1b0 and 0x2b0. The hazards stay the same.
 
-### Item 6(b), 2018-03-15 — [image](module4/datapath/item6b_2018-03-15_Q4b.png)
+### Item 6(b), 2018-03-15 — [image](module4/datapath/item6b_2018-03-15_Q4b_riscv.png)
 Use the RISC-V single-cycle datapath from item 8(a). The first three lines have executed and `slt` is executing:
 ```
 addi  t0,zero,0x3f
@@ -250,7 +250,7 @@ D = `ImmExt`, E = `A3` (bits 11:7). Answer in hex, or `unknown`. (5 points)
 *Change:* the MIPS `sll` is `slli` in RISC-V. The MIPS note about the `shamt` field is dropped. Note that for an R-type
 instruction, the RISC-V Extend output depends on `ImmSrc`, which is a don't-care here.
 
-### Item 7(a), 2018-06-05 — [image](module4/datapath/item7a_2018-06-05_Q4a.png)
+### Item 7(a), 2018-06-05 — [image](module4/datapath/item7a_2018-06-05_Q4a_riscv.png)
 Use the RISC-V single-cycle datapath from item 8(a). `lw s1,-13(a0)` is executing at address 0x40002230. Signals:
 A = `PCSrc` (Branch AND Zero output), B = `RD1` (SrcA), C = `ImmExt` going into the `PCTarget` adder, D = `A3` (bits 11:7),
 E = `PCNext` (the `PCSrc` mux output going into the PC register). Answer in hex, or `unknown`. (5 points)
