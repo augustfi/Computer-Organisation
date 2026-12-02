@@ -4,6 +4,10 @@ Every question from the 13 exams in `../exams/`, cropped from the original PDFs 
 Part I questions are sorted by module and topic. Each subquestion (a), (b), (c)... is its own image; a true/false block is one image.
 Part II (advanced) questions are in `part2/`, one image per question.
 
+Every image shows the question (blue bar) and, under it, the official solution from the matching solution PDF (green bar). Only 2017-01-12 Q7 has no official solution.
+
+The MIPS datapath questions (2017-2018) also have a RISC-V version: `module4/datapath/*_riscv.png` and `module4/alu/item2a_2017-01-12_Q4a_riscv.png`, with the letters redrawn on the RISC-V datapath and a worked solution.
+
 File names: `item<N><letter>_<exam date>_Q<module><letter>.png`. Item N is the exam's number in the repo (1 = 2016-06-09 ... 13 = 2020-06-05), the same numbering the `module*_*.c` files use.
 
 The 2016-2018 exams (items 1-7) use MIPS. RISC-V versions of those questions: [RISCV_TRANSLATIONS.md](RISCV_TRANSLATIONS.md).
