@@ -1,0 +1,199 @@
+import re, sys, os
+import pymupdf
+from PIL import Image
+
+UP = '/root/.claude/uploads/36e8004d-ad81-515b-b3eb-8051e3e15fa5/'
+OUT = sys.argv[1]
+ZOOM = 2.5
+
+# (pdf, topic folder for overview/summary, [(heading prefix, output relpath or None)], terminal heading)
+# Heading list is in document order. Each section runs to the next heading in the list.
+SPECS = [
+ ('e867a24d-DTEK_Q1_Pointer_Solutions_Illustrated.pdf', 'module1/c_programming', [
+   ('1. 2019-01-12', 'module1/c_programming/item8b_2019-01-12_Q1b.png'),
+   ('2. 2018-06-05', 'module1/c_programming/item7c_2018-06-05_Q1c.png'),
+   ('3. 2018-06-05', 'module1/c_programming/item7b_2018-06-05_Q1b.png'),
+   ('4. 2018-03-15', 'module1/c_programming/item6a_2018-03-15_Q1a.png'),
+   ('5. 2018-01-15', 'module1/c_programming/item5a_2018-01-15_Q1a.png'),
+   ('6. 2017-06-08', 'module1/c_programming/item4b_2017-06-08_Q1b.png'),
+   ('7. 2017-03-16', 'module1/c_programming/item3a_2017-03-16_Q1a.png'),
+   ('8. 2017-01-12', 'module1/c_programming/item2b_2017-01-12_Q1b.png'),
+   ('9. 2020-06-05', 'module1/c_programming/item13a_2020-06-05_Q1a.png'),
+   ('10. 2020-03-11', 'module1/c_programming/item12b_2020-03-11_Q1b.png'),
+   ('11. 2020-01-13', 'module1/c_programming/item11a_2020-01-13_Q1a.png'),
+   ('12. 2019-06-05', 'module1/c_programming/item10a_2019-06-05_Q1a.png'),
+ ], 'All answers — quick revision sheet'),
+ ('ae8dd906-RISC-V_All_15_Questions_Chat_Illustrated.pdf', 'module1/machine_code', [
+   ('Question 1 –', 'module1/assembly/item9b_2019-03-13_Q1b.png'),
+   ('Question 2 –', 'module1/assembly/item1a_2016-06-09_Q1a.png'),
+   ('Question 3 –', 'module1/machine_code/item9a_2019-03-13_Q1a.png'),
+   ('Question 4 –', 'module1/machine_code/item8a_2019-01-12_Q1a.png'),
+   ('Question 5 –', 'module1/machine_code/item7a_2018-06-05_Q1a.png'),
+   ('Question 6 –', 'module1/machine_code/item6b_2018-03-15_Q1b.png'),
+   ('Question 7 –', 'module1/machine_code/item5b_2018-01-15_Q1b.png'),
+   ('Question 8 –', 'module1/machine_code/item4a_2017-06-08_Q1a.png'),
+   ('Question 9 –', 'module1/machine_code/item3b_2017-03-16_Q1b.png'),
+   ('Question 10 –', 'module1/machine_code/item2a_2017-01-12_Q1a.png'),
+   ('Question 11 –', 'module1/machine_code/item1b_2016-06-09_Q1b.png'),
+   ('Question 12 –', 'module1/machine_code/item13b_2020-06-05_Q1b.png'),
+   ('Question 13 –', 'module1/machine_code/item12a_2020-03-11_Q1a.png'),
+   ('Question 14 –', 'module1/machine_code/item11b_2020-01-13_Q1b.png'),
+   ('Question 15 –', 'module1/machine_code/item10b_2019-06-05_Q1b.png'),
+ ], 'All final answers – RISC-V'),
+ ('29a40b0a-Q2_Clock_and_Timer_Exam_Preparation.pdf', 'module2/timer', [
+   ('Question 1 —', 'module2/timer/item1b_2016-06-09_Q2b.png'),
+   ('Question 2 —', 'module2/timer/item3c_2017-03-16_Q2c.png'),
+   ('Question 3 —', 'module2/timer/item6b_2018-03-15_Q2b.png'),
+   ('Question 4 —', 'module2/timer/item8b_2019-01-12_Q2b.png'),
+   ('Question 5 —', 'module2/timer/item9a_2019-03-13_Q2a.png'),
+   ('Question 6 —', 'module2/timer/item11b_2020-01-13_Q2b.png'),
+   ('Question 7 —', 'module2/timer/item12a_2020-03-11_Q2a.png'),
+   ('Question 8 —', 'module2/timer/item13a_2020-06-05_Q2a.png'),
+ ], '4. How to recognize which formula to use'),
+ ('aeb2127b-cache_memory_chat_exact.pdf', 'module5/cache_fields', [
+   ('Question 1 —', 'module5/cache_fields/item9a_2019-03-13_Q5a.png'),
+   ('Question 2 —', 'module5/cache_fields/item8a_2019-01-12_Q5a.png'),
+   ('Question 3 —', 'module5/cache_fields/item7a_2018-06-05_Q5a.png'),
+   ('Question 4 —', 'module5/cache_fields/item6a_2018-03-15_Q5a.png'),
+   ('Question 5 —', 'module5/cache_fields/item5a_2018-01-15_Q5a.png'),
+   ('Question 6 —', 'module5/cache_fields/item4a_2017-06-08_Q5a.png'),
+   ('Question 7 —', 'module5/cache_fields/item3b_2017-03-16_Q5b.png'),
+   ('Question 8 —', 'module5/cache_fields/item3a_2017-03-16_Q5a.png'),
+   ('Question 9 —', 'module5/cache_fields/item2a_2017-01-12_Q5a.png'),
+   ('Question 10 —', 'module5/cache_fields/item1b_2016-06-09_Q5b.png'),
+   ('Question 11 —', 'module5/cache_fields/item13a_2020-06-05_Q5a.png'),
+   ('Question 12 —', 'module5/cache_fields/item12a_2020-03-11_Q5a.png'),
+   ('Question 13 —', 'module5/cache_fields/item11a_2020-01-13_Q5a.png'),
+   ('Question 14 —', 'module5/cache_fields/item10a_2019-06-05_Q5a.png'),
+ ], '3. All final answers'),
+ ('8f0ae470-Q5_Cache_Hit_Miss_Rate_Full_Chat.pdf', 'module5/cache_sim', [
+   ('Question 1 —', 'module5/cache_sim/item9b_2019-03-13_Q5b.png'),
+   ('Question 2 —', 'module5/cache_sim/item8b_2019-01-12_Q5b.png'),
+   ('Question 3 —', 'module5/cache_sim/item7b_2018-06-05_Q5b.png'),
+   ('Question 4 —', 'module5/cache_sim/item6b_2018-03-15_Q5b.png'),
+   ('Question 5 —', 'module5/cache_sim/item5b_2018-01-15_Q5b.png'),
+   ('Question 6 —', 'module5/cache_sim/item5c_2018-01-15_Q5c.png'),
+   ('Question 7 —', 'module5/cache_sim/item4b_2017-06-08_Q5b.png'),
+   ('Question 8 —', 'module5/cache_sim/item3c_2017-03-16_Q5c.png'),
+   ('Question 9 —', 'module5/cache_sim/item2b_2017-01-12_Q5b.png'),
+   ('Question 10 —', 'module5/cache_sim/item1a_2016-06-09_Q5a.png'),
+   ('Question 11 —', 'module5/cache_sim/item13b_2020-06-05_Q5b.png'),
+   ('Question 12 —', 'module5/cache_sim/item12b_2020-03-11_Q5b.png'),
+   ('Question 13 —', 'module5/cache_sim/item11b_2020-01-13_Q5b.png'),
+   ('Question 14 —', 'module5/cache_sim/item10b_2019-06-05_Q5b.png'),
+ ], '3. Summary of all answers'),
+ ('e10efbd4-Amdahls_Law_Original_Chat_Full.pdf', 'module6/amdahl', [
+   ('Question 1 —', 'module6/amdahl/item1b_2016-06-09_Q6b.png'),
+   ('Question 2 —', 'module6/amdahl/item2a_2017-01-12_Q6a.png'),
+   ('Question 3 —', 'module6/amdahl/item3b_2017-03-16_Q6b.png'),
+   ('Question 4 —', 'module6/amdahl/item4a_2017-06-08_Q6a.png'),
+   ('Question 5 —', 'module6/amdahl/item5a_2018-01-15_Q6a.png'),
+   ('Question 6 —', 'module6/amdahl/item6b_2018-03-15_Q6b.png'),
+   ('Question 7 —', 'module6/amdahl/item7a_2018-06-05_Q6a.png'),
+   ('Question 8 —', 'module6/amdahl/item8b_2019-01-12_Q6b.png'),
+   ('Question 9 —', 'module6/amdahl/item9a_2019-03-13_Q6a.png'),
+   ('Question 10 —', 'module6/amdahl/item10a_2019-06-05_Q6a.png'),
+   ('Question 11 —', 'module6/amdahl/item11a_2020-01-13_Q6a.png'),
+   ('Question 12 —', 'module6/amdahl/item12b_2020-03-11_Q6b.png'),
+   ('Question 13 —', 'module6/amdahl/item13a_2020-06-05_Q6a.png'),
+ ], '3. Summary of all answers'),
+ ('943acddb-Q6_Chat_Full_with_Figures.pdf', 'module6/misc', [
+   ('1. Exam 2016-06-09', 'module6/misc/item1a_2016-06-09_Q6a.png'),
+   ('2. Exam 2017-01-12', 'module6/misc/item2b_2017-01-12_Q6b.png'),
+   ('3. Exam 2017-03-16', 'module6/misc/item3a_2017-03-16_Q6a.png'),
+   ('4. Exam 2017-06-08', 'module6/misc/item4b_2017-06-08_Q6b.png'),
+   ('5. Exam 2018-01-15', 'module6/misc/item5b_2018-01-15_Q6b.png'),
+   ('6. Exam 2018-03-15', 'module6/misc/item6a_2018-03-15_Q6a.png'),
+   ('7. Exam 2018-06-05', 'module6/misc/item7b_2018-06-05_Q6b.png'),
+   ('Part C – AVX calculation', 'module6/misc/item7c_2018-06-05_Q6c.png'),
+   ('8. Exam 2019-01-12', 'module6/misc/item8a_2019-01-12_Q6a.png'),
+   ('9. Exam 2019-03-13', 'module6/misc/item9b_2019-03-13_Q6b.png'),
+   ('10. Exam 2019-06-05', 'module6/misc/item10b_2019-06-05_Q6b.png'),
+   ('11. Exam 2020-01-13', 'module6/misc/item11b_2020-01-13_Q6b.png'),
+   ('12. Exam 2020-03-11', 'module6/misc/item12a_2020-03-11_Q6a.png'),
+   ('13. Exam 2020-06-05', 'module6/misc/item13b_2020-06-05_Q6b.png'),
+ ], 'Complete revision cheat sheet'),
+]
+
+
+def lines(page):
+    out = []
+    for b in page.get_text('dict')['blocks']:
+        for l in b.get('lines', []):
+            t = ''.join(s['text'] for s in l['spans']).strip()
+            if t:
+                out.append((t, pymupdf.Rect(l['bbox'])))
+    return out
+
+
+def find(doc, prefix, start):
+    """First line starting with prefix at or after position start=(page,y)."""
+    for pi in range(start[0], len(doc)):
+        cands = [(r.y0, t) for t, r in lines(doc[pi]) if t.startswith(prefix)
+                 and (pi > start[0] or r.y0 > start[1])]
+        if cands:
+            return (pi, min(cands)[0])
+    raise SystemExit(f'heading not found: {prefix!r} after {start}')
+
+
+def content_boxes(page):
+    H = page.rect.height
+    boxes = []
+    for t, r in lines(page):
+        if r.y0 > H - 50 and re.fullmatch(r'\d+', t):
+            continue  # page number
+        boxes.append(r)
+    for d in page.get_drawings():
+        r = d['rect']
+        if r.height < 0.9 * H:
+            boxes.append(r)
+    for img in page.get_image_info():
+        boxes.append(pymupdf.Rect(img['bbox']))
+    return boxes
+
+
+def render(doc, a, b, path):
+    pieces = []
+    for pi in range(a[0], b[0] + 1):
+        page = doc[pi]
+        H, W = page.rect.height, page.rect.width
+        top = a[1] - 4 if pi == a[0] else 0
+        bot = b[1] - 4 if pi == b[0] else H
+        inside = [r for r in content_boxes(page) if r.y0 >= top - 1 and r.y1 <= bot + 1 and r.y1 > top]
+        if not inside:
+            continue
+        y0 = max(top, min(r.y0 for r in inside) - 6)
+        y1 = min(bot, max(r.y1 for r in inside) + 8)
+        clip = pymupdf.Rect(20, y0, W - 20, y1)
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(ZOOM, ZOOM), clip=clip)
+        pieces.append(Image.frombytes('RGB', (pix.width, pix.height), pix.samples))
+    if not pieces:
+        raise SystemExit('empty ' + path)
+    w = max(p.width for p in pieces)
+    gap = 12
+    h = sum(p.height for p in pieces) + gap * (len(pieces) - 1)
+    img = Image.new('RGB', (w, h), 'white')
+    y = 0
+    for p in pieces:
+        img.paste(p, (0, y)); y += p.height + gap
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path, optimize=True)
+    return img.size, len(pieces)
+
+
+for pdf, topic, heads, terminal in SPECS:
+    doc = pymupdf.open(UP + pdf)
+    pos = (0, -1)
+    bounds = []
+    for prefix, rel in heads:
+        pos = find(doc, prefix, pos)
+        bounds.append((pos, rel))
+    endpos = find(doc, terminal, pos)
+    tag = os.path.splitext(pdf.split('-', 1)[1])[0]
+    # overview (everything before first question) and summary (terminal to end)
+    print(render(doc, (0, 0), bounds[0][0], f'{OUT}/{topic}/00_overview_{tag}.png'), 'overview', tag)
+    for i, (p, rel) in enumerate(bounds):
+        nxt = bounds[i + 1][0] if i + 1 < len(bounds) else endpos
+        print(render(doc, p, nxt, f'{OUT}/{rel}'), rel)
+    last = (len(doc) - 1, doc[-1].rect.height + 10)
+    print(render(doc, endpos, last, f'{OUT}/{topic}/99_summary_{tag}.png'), 'summary', tag)
