@@ -140,12 +140,12 @@ def content_boxes(page):
     H = page.rect.height
     boxes = []
     for t, r in lines(page):
-        if r.y0 > H - 50 and re.fullmatch(r'\d+', t):
+        if r.y0 > H - 40 or (r.y0 > H - 50 and re.fullmatch(r'\d+', t)):
             continue  # page number
         boxes.append(r)
     for d in page.get_drawings():
         r = d['rect']
-        if r.height < 0.9 * H:
+        if r.height < 0.9 * H and r.y0 < H - 40:
             boxes.append(r)
     for img in page.get_image_info():
         boxes.append(pymupdf.Rect(img['bbox']))
@@ -181,7 +181,116 @@ def render(doc, a, b, path):
     return img.size, len(pieces)
 
 
-for pdf, topic, heads, terminal in SPECS:
+SPECS += [
+ ('96985df7-Q2_Complete_Exam_Preparation_Guide.pdf', 'module2/io', [
+   ('2.1 Seven-segment', 'module2/io/item9b_2019-03-13_Q2b.png'),
+   ('2.2 Twinkle', 'module2/io/item8a_2019-01-12_Q2a.png'),
+   ('2.3 Get switch', 'module2/io/item10a_2019-06-05_Q2a.png'),
+   ('2.4 Pocket', 'module2/io/item11a_2020-01-13_Q2a.png'),
+   ('2.5 Buttons', 'module2/io/item12b_2020-03-11_Q2b.png'),
+   ('2.6 Translate', 'module2/io/item13b_2020-06-05_Q2b.png'),
+   ('3. Older MIPS exam solutions', 'module2/io/00_overview_MIPS_versus_RISC-V.png'),
+   ('3.2 Control LED', 'module2/io/item1a_2016-06-09_Q2a.png'),
+   ('3.3 Read GPIO', 'module2/io/item2b_2017-01-12_Q2b.png'),
+   ('3.4 Extract', 'module2/io/item3a_2017-03-16_Q2a.png'),
+   ('3.5 Missing C while', 'module2/io/item4a_2017-06-08_Q2a.png'),
+   ('3.6 Translate the while', 'module2/io/item4b_2017-06-08_Q2b.png'),
+   ('3.7 Polling', 'module2/io/item5a_2018-01-15_Q2a.png'),
+   ('3.8 Turn two', 'module2/io/item6a_2018-03-15_Q2a.png'),
+   ('3.9 Missing C expression', 'module2/io/item7a_2018-06-05_Q2a.png'),
+   ('3.10 Translate complete', 'module2/io/item7b_2018-06-05_Q2b.png'),
+   ('4. All true/false', None),
+   ('4.1 Exam', 'module2/io/item2a_2017-01-12_Q2a.png'),
+   ('4.2 Exam', 'module2/io/item3b_2017-03-16_Q2b.png'),
+   ('4.3 Exam', 'module2/io/item4c_2017-06-08_Q2c.png'),
+   ('4.4 Exam', 'module2/io/item5b_2018-01-15_Q2b.png'),
+   ('4.5 Exam', 'module2/io/item7c_2018-06-05_Q2c.png'),
+ ], '5. Theory to memorize'),
+ ('0b6e0ef8-Q3_Chat_Answers_With_All_Figures.pdf', 'module3/combinational', [
+   ('1. Exam 2019-03-13', 'module3/combinational/item9b_2019-03-13_Q3b.png'),
+   ('2. Exam 2018-03-15', 'module3/combinational/item6a_2018-03-15_Q3a.png'),
+   ('3. Exam 2018-01-15', 'module3/combinational/item5c_2018-01-15_Q3c.png'),
+   ('4. Exam 2017-03-16', 'module3/combinational/item3b_2017-03-16_Q3b.png'),
+   ('5. Exam 2017-01-12', 'module3/combinational/item2a_2017-01-12_Q3a.png'),
+   ('6. Exam 2016-06-09', 'module3/combinational/item1a_2016-06-09_Q3a.png'),
+   ('7. Exam 2020-06-05', 'module3/combinational/item13a_2020-06-05_Q3a.png'),
+   ('8. Exam 2020-03-11', 'module3/combinational/item12a_2020-03-11_Q3a.png'),
+   ('9. Exam 2020-01-13', 'module3/combinational/item11c_2020-01-13_Q3c.png'),
+   ('10. Exam 2019-06-05', 'module3/combinational/item10b_2019-06-05_Q3b.png'),
+   ('11. Exam 2019-06-05', 'module3/combinational/item10a_2019-06-05_Q3a.png'),
+   ('Exam cheat sheet', 'module3/combinational/99_summary_Q3_Chat_Answers_With_All_Figures.png'),
+   ('12. Exam 2019-03-13', 'module3/theory/item9c_2019-03-13_Q3c.png'),
+   ('13. Exam 2017-01-12', 'module3/theory/item2c_2017-01-12_Q3c.png'),
+   ('14. Exam 2019-01-12', 'module3/arithmetic/item8b_2019-01-12_Q3b.png'),
+   ('15. Exam 2018-01-15', 'module3/arithmetic/item5b_2018-01-15_Q3b.png'),
+   ('16. Exam 2017-06-08', 'module3/arithmetic/item4b_2017-06-08_Q3b.png'),
+ ], 'Miscellaneous exam cheat sheet', 'module3/arithmetic'),
+ ('2fd16b2d-Q3_memory_worked_solutions.pdf', 'module3/sequential', [
+   ('2. Question 2019-03-13', 'module3/sequential/item9a_2019-03-13_Q3a.png'),
+   ('3. Question 2018-06-05', 'module3/sequential/item7a_2018-06-05_Q3a.png'),
+   ('4. Question 2018-03-15', 'module3/sequential/item6b_2018-03-15_Q3b.png'),
+   ('5. Question 2017-06-08', 'module3/sequential/item4c_2017-06-08_Q3c.png'),
+   ('6. Question 2017-03-16', 'module3/sequential/item3a_2017-03-16_Q3a.png'),
+   ('7. Question 2016-06-09 (d)', 'module3/sequential/item1d_2016-06-09_Q3d.png'),
+   ('8. Question 2016-06-09 (b)', 'module3/sequential/item1b_2016-06-09_Q3b.png'),
+   ('9. Question 2020-03-11', 'module3/sequential/item12c_2020-03-11_Q3c.png'),
+   ('10. Question 2020-01-13', 'module3/sequential/item11a_2020-01-13_Q3a.png'),
+ ], '11. Exam cheat sheet'),
+ ('549bc3e1-register_file_all_12_solutions-1.pdf', 'module3/register_file', [
+   ('Question 1 –', 'module3/register_file/item10c_2019-06-05_Q3c.png'),
+   ('Question 2 –', 'module3/register_file/item8a_2019-01-12_Q3a.png'),
+   ('Question 3 –', 'module3/register_file/item7b_2018-06-05_Q3b.png'),
+   ('Question 4 –', 'module3/register_file/item5a_2018-01-15_Q3a.png'),
+   ('Question 5 –', 'module3/register_file/item4a_2017-06-08_Q3a.png'),
+   ('Question 6 –', 'module3/register_file/item3c_2017-03-16_Q3c.png'),
+   ('Question 7 –', 'module3/register_file/item2b_2017-01-12_Q3b.png'),
+   ('Question 8 –', 'module3/register_file/item1c_2016-06-09_Q3c.png'),
+   ('Question 9 –', 'module3/register_file/item13c_2020-06-05_Q3c.png'),
+   ('Question 10 –', 'module3/register_file/item13b_2020-06-05_Q3b.png'),
+   ('Question 11 –', 'module3/register_file/item12b_2020-03-11_Q3b.png'),
+   ('Question 12 –', 'module3/register_file/item11b_2020-01-13_Q3b.png'),
+ ], 'Register file interactive practice'),
+ ('77452a97-Q4_Data_Hazards_Chat_Solutions.pdf', 'module4/hazards', [
+   ('2. Question 2019-06-05', 'module4/hazards/item10b_2019-06-05_Q4b.png'),
+   ('3. Question 2019-03-13', 'module4/hazards/item9b_2019-03-13_Q4b.png'),
+   ('4. Question 2019-01-12', 'module4/hazards/item8b_2019-01-12_Q4b.png'),
+   ('5. Question 2018-06-05', 'module4/hazards/item7b_2018-06-05_Q4b.png'),
+   ('6. Question 2018-03-15', 'module4/hazards/item6a_2018-03-15_Q4a.png'),
+   ('7. Question 2018-01-15', 'module4/hazards/item5b_2018-01-15_Q4b.png'),
+   ('8. Question 2017-06-08', 'module4/hazards/item4b_2017-06-08_Q4b.png'),
+   ('9. Question 2017-03-16', 'module4/hazards/item3a_2017-03-16_Q4a.png'),
+   ('10. Question 2017-01-12', 'module4/hazards/item2b_2017-01-12_Q4b.png'),
+   ('11. Question 2016-06-09', 'module4/hazards/item1c_2016-06-09_Q4c.png'),
+   ('12. Question 2020-06-05', 'module4/hazards/item13b_2020-06-05_Q4b.png'),
+   ('13. Question 2020-03-11', 'module4/hazards/item12a_2020-03-11_Q4a.png'),
+   ('14. Question 2020-01-13', 'module4/hazards/item11b_2020-01-13_Q4b.png'),
+ ], 'Exam cheat sheet'),
+ ('9993d53b-Q4_ALU_Processor_Design_All_14_Solutions.pdf', 'module4/datapath', [
+   ('1. 2019-03-13', 'module4/datapath/item9a_2019-03-13_Q4a.png'),
+   ('2. 2019-01-12', 'module4/datapath/item8a_2019-01-12_Q4a.png'),
+   ('3. 2018-06-05', 'module4/datapath/item7a_2018-06-05_Q4a_riscv.png'),
+   ('4. 2018-03-15', 'module4/datapath/item6b_2018-03-15_Q4b_riscv.png'),
+   ('5. 2018-01-15', 'module4/datapath/item5a_2018-01-15_Q4a_riscv.png'),
+   ('6. 2017-06-08', 'module4/datapath/item4a_2017-06-08_Q4a_riscv.png'),
+   ('7. 2017-03-16', 'module4/datapath/item3b_2017-03-16_Q4b_riscv.png'),
+   ('8. 2020-06-05', 'module4/datapath/item13a_2020-06-05_Q4a.png'),
+   ('9. 2020-03-11', 'module4/datapath/item12b_2020-03-11_Q4b.png'),
+   ('10. 2020-01-13', 'module4/datapath/item11a_2020-01-13_Q4a.png'),
+   ('11. 2019-06-05', 'module4/datapath/item10a_2019-06-05_Q4a.png'),
+   ('Part 2 – The three special', 'module4/alu/00_overview_ALU_function_table.png'),
+   ('12. 2017-01-12', 'module4/alu/item2a_2017-01-12_Q4a_riscv.png'),
+   ('13. 2016-06-09', 'module4/alu/item1b_2016-06-09_Q4b.png'),
+   ('14. 2016-06-09', 'module4/alu/item1a_2016-06-09_Q4a.png'),
+ ], 'Interactive ALU practice'),
+]
+
+ONLY = sys.argv[2:]  # optional: substrings of pdf names to (re)build
+
+for spec in SPECS:
+    pdf, topic, heads, terminal = spec[:4]
+    sumtopic = spec[4] if len(spec) > 4 else topic
+    if ONLY and not any(o in pdf for o in ONLY):
+        continue
     doc = pymupdf.open(UP + pdf)
     pos = (0, -1)
     bounds = []
@@ -190,10 +299,11 @@ for pdf, topic, heads, terminal in SPECS:
         bounds.append((pos, rel))
     endpos = find(doc, terminal, pos)
     tag = os.path.splitext(pdf.split('-', 1)[1])[0]
-    # overview (everything before first question) and summary (terminal to end)
     print(render(doc, (0, 0), bounds[0][0], f'{OUT}/{topic}/00_overview_{tag}.png'), 'overview', tag)
     for i, (p, rel) in enumerate(bounds):
+        if rel is None:
+            continue
         nxt = bounds[i + 1][0] if i + 1 < len(bounds) else endpos
         print(render(doc, p, nxt, f'{OUT}/{rel}'), rel)
     last = (len(doc) - 1, doc[-1].rect.height + 10)
-    print(render(doc, endpos, last, f'{OUT}/{topic}/99_summary_{tag}.png'), 'summary', tag)
+    print(render(doc, endpos, last, f'{OUT}/{sumtopic}/99_summary_{tag}.png'), 'summary', tag)
